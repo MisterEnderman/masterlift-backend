@@ -1,0 +1,82 @@
+import express from 'express';
+import { supabase } from '../config/supabaseClient.js';
+
+const router = express.Router();
+
+// GET ALL PLANS
+router.get("/", async (req, res) => {
+    const {data, error} = await supabase
+        .rpc('execute_sql', {
+            query_text: "SELECT * FROM plans ORDER BY created_at ASC"
+        })
+    if (error) {
+        return res.status(400).json({error:error.message});
+    }
+    res.json(data);
+    console.log(data);
+});
+
+// FIND PLAN BY ID
+router.get('/:id', async (req, res) => {
+    const { id } = req.params;
+    const { data, error } = await supabase
+        .rpc('execute_sql', {
+            query_text: `SELECT * FROM plans WHERE id = '${id}' LIMIT 1`
+        });
+    if (error) {
+        return res.status(400).json({ error: error.message });
+    }
+    if (!data || data.length === 0) {
+        return res.status(404).json({ message: 'Plan not found.' });
+    }
+    res.json(data[0]);
+});
+
+// CREATE NEW PLAN
+router.post("/create", async (req, res) => {
+    try {
+        const {title, desc, image, exerciseIds, author} = req.body;
+        const query = `
+            INSERT INTO plans ("title", "desc", "image", "exercise_ids", "author")
+            VALUES ('${title}', '${desc}', '${image}', '${exerciseIds}', '${author}')
+            RETURNING *
+        `;
+
+        const { data, error } = await supabase.rpc('execute_sql', { query_text: query });
+        if (error) {
+            console.error("RPC error: ", error.message);
+            return res.status(400).json({ error: error.message });
+        }
+
+        const responseData = (data && data.length > 0) ? data[0] : { message: "Success but no data returned" };
+        res.json(responseData);
+    } catch (err) {
+        console.error("Server error: ", err.message);
+        res.status(500).json({ error: "Server crashed", details: err.message });
+    }
+});
+
+// DELETE PLAN BY ID
+router.delete("/delete/:id", async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { data, error } = await supabase
+            .rpc('execute_sql', {
+                query_text: `DELETE FROM plans WHERE id = ${id} RETURNING *`
+            });
+        if (error) {
+            return res.status(400).json({ error: error.message });
+        }
+        if (!data || data.length === 0) {
+            return res.status(404).json({ message: 'Plan not found.' });
+        }
+        res.json(data[0]);
+    } catch (err) {
+        console.error("Server error: ", err.message);
+        res.status(500).json({ error: "Server crashed", details: err.message });
+    }
+});
+
+// EDIT PLAN
+
+export default router;
