@@ -35,10 +35,11 @@ router.get('/:id', async (req, res) => {
 // CREATE NEW PLAN
 router.post("/create", async (req, res) => {
     try {
-        const {title, desc, image, exerciseIds, author} = req.body;
+        const {title, desc, image, exerciseIds, author, email, difficulty} = req.body;
+        console.log(email);
         const query = `
-            INSERT INTO plans ("title", "desc", "image", "exercise_ids", "author")
-            VALUES ('${title}', '${desc}', '${image}', '${exerciseIds}', '${author}')
+            INSERT INTO plans ("title", "desc", "image", "exercise_ids", "author", "email", "difficulty")
+            VALUES ('${title}', '${desc}', '${image}', '${exerciseIds}', '${author}', '${email}', ${Number(difficulty) || 1})
             RETURNING *
         `;
 
