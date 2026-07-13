@@ -1,5 +1,6 @@
 import express from 'express';
 import { supabase } from '../config/supabaseClient.js';
+import { requireAuth, clerkClient } from '@clerk/express';
 
 const router = express.Router();
 
@@ -36,10 +37,17 @@ router.get('/:id', async (req, res) => {
 router.post("/create", async (req, res) => {
     try {
         const {title, desc, image, exerciseIds, author, email, difficulty} = req.body;
+        const userId = req.auth.userId;
+        const safeString = (str) => str ? String(str).replace(/'/g, "''") : '';
+
+        const user = await clerkClient.users.getUser(userId);
+        const email = user.emailAddresses[0]?.emailAddress || '';
+        const author = `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Guest';
+
         console.log(email);
         const query = `
             INSERT INTO plans ("title", "desc", "image", "exercise_ids", "author", "email", "difficulty")
-            VALUES ('${title}', '${desc}', '${image}', '${exerciseIds}', '${author}', '${email}', ${Number(difficulty) || 1})
+            VALUES ('${safeString(title)}', '${safeString(desc)}', '${safeString(image)}', '${exerciseIds}', '${author}', '${email}', ${Number(difficulty) || 1})
             RETURNING *
         `;
 
