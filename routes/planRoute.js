@@ -39,6 +39,8 @@ router.post("/create", clerkMiddleware(), async (req, res) => {
         
         // Use the getAuth helper instead of req.auth directly
         const userId = req.auth.userId;
+        console.log(userId);
+        console.log(req.auth);
 
         // Guard clause: If the user isn't logged in, stop immediately
         if (!userId) {
