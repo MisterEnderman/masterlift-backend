@@ -87,5 +87,33 @@ router.delete("/delete/:id", async (req, res) => {
 });
 
 // EDIT PLAN
+router.put("/edit/:id", async (req, res) => {
+    try {
+        const {title, desc, image, exerciseIds, author, email, difficulty} = req.body;
+        const planId = req.params.id;
+        const safeString = (str) => str ? String(str).replace(/'/g, "''") : '';
+
+        console.log(email);
+        const query = `
+            UPDATE plans
+            SET title = '${safeString(title)}', desc = '${safeString(desc)}', image = '${safeString(image)}',
+            exercise_ids = '${exerciseIds}', difficulty = ${Number(difficulty) || 1}
+            WHERE id = ${planId}
+            RETURNING *
+        `;
+
+        const { data, error } = await supabase.rpc('execute_sql', { query_text: query });
+        if (error) {
+            console.error("RPC error: ", error.message);
+            return res.status(400).json({ error: error.message });
+        }
+
+        const responseData = (data && data.length > 0) ? data[0] : { message: "Success but no data returned" };
+        res.json(responseData);
+    } catch (err) {
+        console.error("Server error: ", err.message);
+        res.status(500).json({ error: "Server crashed", details: err.message });
+    }
+});
 
 export default router;
