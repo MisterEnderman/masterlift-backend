@@ -40,7 +40,7 @@ router.post("/create", async (req, res) => {
 
         const user = await clerkClient.users.getUser(userId);
         const userEmail = user.emailAddresses[0]?.emailAddress || '';
-        const author = `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Guest';
+        const planAuthor = `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Guest';
 
         const query = `
             INSERT INTO plans ("title", "desc", "image", "exercise_ids", "author", "email", "difficulty")
