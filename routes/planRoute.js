@@ -35,7 +35,7 @@ router.get('/:id', async (req, res) => {
 // CREATE NEW PLAN
 router.post("/create", async (req, res) => {
     try {
-        const {title, desc, image, exerciseIds, author, email, difficulty} = req.body;
+        const {title, description, image, exerciseIds, author, email, difficulty} = req.body;
         const userId = req.auth.userId;
         const safeString = (str) => str ? String(str).replace(/'/g, "''") : '';
 
@@ -45,8 +45,8 @@ router.post("/create", async (req, res) => {
 
         console.log(email);
         const query = `
-            INSERT INTO plans ("title", "desc", "image", "exercise_ids", "author", "email", "difficulty")
-            VALUES ('${safeString(title)}', '${safeString(desc)}', '${safeString(image)}', '${exerciseIds}', '${author}', '${email}', ${Number(difficulty) || 1})
+            INSERT INTO plans ("title", "description", "image", "exercise_ids", "author", "email", "difficulty")
+            VALUES ('${safeString(title)}', '${safeString(description)}', '${safeString(image)}', '${exerciseIds}', '${author}', '${email}', ${Number(difficulty) || 1})
             RETURNING *
         `;
 
@@ -87,14 +87,15 @@ router.delete("/delete/:id", async (req, res) => {
 
 // EDIT PLAN
 router.put("/edit/:id", async (req, res) => {
+    console.log(req.body);
     try {
-        const {title, desc, image, exerciseIds, author, email, difficulty} = req.body;
+        const {title, description, image, exerciseIds, author, email, difficulty} = req.body;
         const planId = req.params.id;
         const safeString = (str) => str ? String(str).replace(/'/g, "''") : '';
 
         const query = `
             UPDATE plans
-            SET title = '${safeString(title)}', desc = '${safeString(desc)}', image = '${safeString(image)}',
+            SET title = '${safeString(title)}', description = '${safeString(description)}', image = '${safeString(image)}',
             exercise_ids = '${exerciseIds}', difficulty = ${Number(difficulty) || 1}
             WHERE id = ${planId}
             RETURNING *
