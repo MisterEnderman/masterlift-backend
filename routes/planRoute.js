@@ -1,6 +1,6 @@
 import express from 'express';
 import { supabase } from '../config/supabaseClient.js';
-import { requireAuth, clerkClient } from '@clerk/express';
+import { requireAuth, clerkClient, clerkMiddleware } from '@clerk/express';
 
 const router = express.Router();
 
@@ -33,20 +33,31 @@ router.get('/:id', async (req, res) => {
 });
 
 // CREATE NEW PLAN
-router.post("/create", async (req, res) => {
+router.post("/create", clerkMiddleware(), async (req, res) => {
     try {
-        const {title, description, image, exerciseIds, author, email, difficulty} = req.body;
-        const userId = req.auth.userId;
+        const { title, description, image, exerciseIds, author, email, difficulty } = req.body;
+        
+        // Use the getAuth helper instead of req.auth directly
+        const auth = getAuth(req);
+        const userId = auth.userId;
+
+        // Guard clause: If the user isn't logged in, stop immediately
+        if (!userId) {
+            return res.status(401).json({ error: "Unauthorized: Missing authentication token" });
+        }
+
         const safeString = (str) => str ? String(str).replace(/'/g, "''") : '';
 
+        // Fetch user from Clerk
         const user = await clerkClient.users.getUser(userId);
         const userEmail = user.emailAddresses[0]?.emailAddress || '';
         const planAuthor = `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Guest';
 
-        console.log(email);
+        const parsedExercises = Array.isArray(exerciseIds) ? JSON.stringify(exerciseIds) : safeString(exerciseIds);
+
         const query = `
             INSERT INTO plans ("title", "description", "image", "exercise_ids", "author", "email", "difficulty")
-            VALUES ('${safeString(title)}', '${safeString(description)}', '${safeString(image)}', '${exerciseIds}', '${author}', '${email}', ${Number(difficulty) || 1})
+            VALUES ('${safeString(title)}', '${safeString(description)}', '${safeString(image)}', '${parsedExercises}', '${safeString(planAuthor)}', '${safeString(userEmail)}', ${Number(difficulty) || 1})
             RETURNING *
         `;
 
