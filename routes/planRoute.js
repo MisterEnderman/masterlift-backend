@@ -13,6 +13,7 @@ router.get("/", async (req, res) => {
     if (error) {
         return res.status(400).json({error:error.message});
     }
+    res.json(data);
 });
 
 // FIND PLAN BY ID
@@ -42,6 +43,7 @@ router.post("/create", async (req, res) => {
         const userEmail = user.emailAddresses[0]?.emailAddress || '';
         const planAuthor = `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Guest';
 
+        console.log(email);
         const query = `
             INSERT INTO plans ("title", "desc", "image", "exercise_ids", "author", "email", "difficulty")
             VALUES ('${safeString(title)}', '${safeString(desc)}', '${safeString(image)}', '${exerciseIds}', '${author}', '${email}', ${Number(difficulty) || 1})
