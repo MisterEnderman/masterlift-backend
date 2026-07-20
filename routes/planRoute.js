@@ -39,7 +39,7 @@ router.post("/create", async (req, res) => {
         const safeString = (str) => str ? String(str).replace(/'/g, "''") : '';
 
         const user = await clerkClient.users.getUser(userId);
-        const email = user.emailAddresses[0]?.emailAddress || '';
+        const userEmail = user.emailAddresses[0]?.emailAddress || '';
         const author = `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Guest';
 
         const query = `
