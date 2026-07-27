@@ -3,7 +3,7 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import { supabase } from './config/supabaseClient.js';
 import planRoutes from './routes/planRoute.js';
-dotenv.config();
+import "dotenv/config"
 
 const app = express();
 app.use(cors());
